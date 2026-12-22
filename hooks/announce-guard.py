@@ -38,7 +38,7 @@ ASKED_DETAIL = re.compile(
 
 TEXT_OPTIONS = re.compile(r"(?:^|[\s(])1\)\s+\S.*?(?:\n|\s)2\)\s+\S", re.DOTALL)
 
-DONE_CLAIM = re.compile(r"(?:^|[\s.,!«\"])(готово|починил|исправил|всё работает|задача выполнена)(?:$|[\s.,!—:»\"])", re.IGNORECASE)
+DONE_CLAIM = re.compile(r"(?:^|[\s.,!«\"])(готово|починил[аи]?|починено|исправил[аи]?|исправлено|всё работает|задача выполнена)(?:$|[\s.,!—:»\"])", re.IGNORECASE)
 HONEST_UNCHECKED = re.compile(
     r"(не гонял|не проверял|не запускал|без прогона|без проверки|не проверено|проверено анализатором|анализатор чист)",
     re.IGNORECASE,
@@ -46,6 +46,20 @@ HONEST_UNCHECKED = re.compile(
 
 EDIT_TOOLS = {"edit_file", "write_file", "Edit", "MultiEdit", "Write", "NotebookEdit", "replace_file_content", "multi_replace_file_content", "write_to_file"}
 VERIFY_TOOLS = {"run_command", "Bash"}
+# Только команды, похожие на проверку: иначе «git diff» после правки засчитывался как тест.
+VERIFY_CMD = re.compile(
+    r"test|analy[sz]e|build|lint|check|vet\b|tsc\b|pytest|compile|verify|smoke|screenshot|curl\b|python3?\b|node\b|go run|flutter run",
+    re.IGNORECASE,
+)
+
+
+def is_verify(name, args):
+    if name not in VERIFY_TOOLS:
+        return False
+    cmd = ""
+    if isinstance(args, dict):
+        cmd = args.get("command") or args.get("CommandLine") or ""
+    return not cmd or bool(VERIFY_CMD.search(cmd))
 
 
 def note_path(session_id):
@@ -108,7 +122,7 @@ def parse_transcript(path):
                     tname = c.get("name", "")
                     if tname in EDIT_TOOLS:
                         edited_since_verify = True
-                    elif tname in VERIFY_TOOLS:
+                    elif is_verify(tname, c.get("input")):
                         edited_since_verify = False
             if any(p.strip() for p in parts):
                 text = "\n".join(parts)
@@ -122,7 +136,7 @@ def parse_transcript(path):
                 tname = tc.get("name", "") or tc.get("tool_name", "")
                 if tname in EDIT_TOOLS:
                     edited_since_verify = True
-                elif tname in VERIFY_TOOLS:
+                elif is_verify(tname, tc.get("args") or tc.get("parameters")):
                     edited_since_verify = False
 
     return text.strip(), user_text, edited_since_verify
@@ -179,9 +193,6 @@ def main():
         os.makedirs(NOTE_DIR, exist_ok=True)
         with open(note_path(sid), "w", encoding="utf-8") as f:
             f.write("1")
-        if sid:
-            with open(LEGACY_NOTE, "w", encoding="utf-8") as f:
-                f.write("1")
 
     tail = text[-600:]
     if "?" in tail and TEXT_OPTIONS.search(tail):

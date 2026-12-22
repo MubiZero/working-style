@@ -42,7 +42,7 @@ def main():
 
     is_agy = "conversationId" in data or "invocationNum" in data or data.get("hookEventName") == "PreInvocation"
     sid = data.get("conversationId") or data.get("session_id")
-    candidates = [note_path(sid), LEGACY_NOTE] if sid else [LEGACY_NOTE]
+    candidates = [note_path(sid)]
 
     triggered = False
     for p in candidates:

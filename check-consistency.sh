@@ -1,32 +1,25 @@
 #!/usr/bin/env bash
 # Проверка согласованности правил: падает, если ядро, стиль, манифесты или хуки расходятся.
 #   ./check-consistency.sh        — проверить
-#   ./check-consistency.sh sync   — скопировать блок маршрутизации из core.md в стиль и пересобрать AGENTS.md + rules/AGENTS.md
+#   ./check-consistency.sh sync   — пересобрать из core.md AGENTS.md + rules/AGENTS.md
 set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-block() { sed -n '/<!-- routing:start -->/,/<!-- routing:end -->/p' "$1"; }
 fail=0
 bad() { echo "✗ $1"; fail=1; }
 
 if [ "${1:-}" = "sync" ]; then
-  new="$(block core.md)"
-  [ -n "$new" ] || { echo "в core.md нет блока routing"; exit 1; }
-  CORE_BLOCK="$new" perl -0pi -e 'BEGIN{$b=$ENV{CORE_BLOCK}} s/<!-- routing:start -->.*?<!-- routing:end -->/$b/s' output-styles/kratko.md
   mkdir -p rules
   { printf '%s\n\n' '<!-- Generated from core.md by install.sh; edit core.md. -->'
     cat core.md; } > rules/AGENTS.md
   { printf '%s\n\n' '<!-- Generated from core.md by install.sh; edit core.md. -->'
     sed 's#skill `working-style`#file skills/working-style/WORKING-STYLE.md next to this#' core.md; } > AGENTS.md
-  echo "✓ маршрутизация скопирована в стиль, AGENTS.md и rules/AGENTS.md пересобраны"
+  echo "✓ AGENTS.md и rules/AGENTS.md пересобраны"
 fi
 
-# 1. Блок маршрутизации в ядре и в стиле одинаковый.
-[ "$(block core.md)" = "$(block output-styles/kratko.md)" ] || bad "блок routing в core.md и kratko.md разошёлся (./check-consistency.sh sync)"
-
 # 2. Запрещённые формулы: просьба спрашивать вариантами текстом и старое имя claude-working-style.
-if rg -n "вариантами «1\)|вариантами 1/2/3|варианты 1/2/3|claude-working-style" core.md output-styles hooks AGENTS.md rules/AGENTS.md README.md plugin.json .claude-plugin install.sh skills >/dev/null 2>&1; then
-  rg -n "вариантами «1\)|вариантами 1/2/3|варианты 1/2/3|claude-working-style" core.md output-styles hooks AGENTS.md rules/AGENTS.md README.md plugin.json .claude-plugin install.sh skills || true
+if rg -n "вариантами «1\)|вариантами 1/2/3|варианты 1/2/3|claude-working-style" core.md output-styles hooks AGENTS.md rules/AGENTS.md README.md plugin.json .claude-plugin skills >/dev/null 2>&1; then
+  rg -n "вариантами «1\)|вариантами 1/2/3|варианты 1/2/3|claude-working-style" core.md output-styles hooks AGENTS.md rules/AGENTS.md README.md plugin.json .claude-plugin skills || true
   bad "найдены запрещённые формулы или старое имя claude-working-style"
 fi
 

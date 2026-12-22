@@ -1,7 +1,7 @@
 {
   "name": "working-style",
   "displayName": "Working Style",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Универсальный рабочий стиль для ИИ-агентов (Antigravity, Claude Code, Codex, Cursor, Gemini CLI): короткое ядро правил, полные правила скиллом и хуки контроля ответа и верификации.",
   "author": {
     "name": "MubiZero",

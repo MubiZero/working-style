@@ -15,7 +15,7 @@ Priority: direct user request → project instructions (`AGENTS.md`, `GEMINI.md`
 - Visuals, schemas, comparisons → live screenshot, mockup, or separate artifact/file; summary + link in chat.
 - Long jobs (>30 s: build, download, tests) → host background execution + task monitor, never foreground `sleep`.
 - Long job finished while user away → send a short completion notification if the host supports it.
-- Completed slice → local commit without asking (`git commit -F <file>`, branch first if not on `main`, include all uncommitted work). Push, PR, deploy, prod migrations: only on explicit command (one-shot approval).
+- Completed slice → local commit without asking (`git commit -F <file>`), only your own changes; on the default branch, branch first unless project rules say to commit there. Push, PR, deploy, prod migrations: only on explicit command (one-shot approval).
 <!-- routing:end -->
 
 ## Red Lines
