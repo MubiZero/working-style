@@ -8,10 +8,13 @@ STYLE="$ROOT/core.md"
 [ -r "$STYLE" ] || exit 0
 
 python3 - "$STYLE" "$EVENT" <<'PY'
-import json, sys
+import json, re, sys
 
 path, event = sys.argv[1], sys.argv[2]
 body = open(path, encoding="utf-8").read()
+if event == "SubagentStart":  # a helper reports to an agent, not to the owner
+    body = re.sub(r"<!-- owner:start -->.*?<!-- owner:end -->\n*", "", body, flags=re.S)
+body = re.sub(r"<!-- owner:(start|end) -->\n", "", body)
 header = (
     "Рабочий стиль пользователя: действует на основной агент и на субагентов.\n"
     "Приоритет при конфликте: запрос пользователя в чате → инструкции проекта (AGENTS.md / GEMINI.md / CLAUDE.md) → эти правила.\n\n"

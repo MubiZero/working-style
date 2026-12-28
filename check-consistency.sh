@@ -94,4 +94,31 @@ if python3 skills/working-style/scripts/prose_check.py skills/working-style/eval
   bad "prose_check пропустил нейрослоп в bad_slop.md"
 fi
 
+# 7. Помощникам ядро приходит без раздела про разговор с владельцем, владельцу целиком; размер под присмотром.
+inj() { CLAUDE_PLUGIN_ROOT="$PWD" bash hooks/inject-working-style.sh "$1" | python3 -c 'import json,sys; print(json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"])'; }
+main_ctx="$(inj SessionStart)"; sub_ctx="$(inj SubagentStart)"
+case "$main_ctx" in *"Talking to the owner"*"Always in Russian"*) ;; *) bad "в основную сессию не попал раздел про владельца" ;; esac
+case "$sub_ctx" in *"Always in Russian"*) bad "помощнику пришли правила разговора с владельцем" ;; esac
+case "$sub_ctx" in *"Red Lines"*"A brief is all a helper knows"*) ;; *) bad "у помощника нет красных линий или правил поручения" ;; esac
+case "$main_ctx$sub_ctx" in *"<!-- owner"*) bad "служебные метки попали в контекст" ;; esac
+[ "$(wc -c < core.md)" -le 6200 ] || bad "core.md больше 6200 байт: ядро читается в каждой сессии, сократи"
+
+# 8. Напоминание о длине: приходит после длинного ответа на короткую просьбу, молчит, когда просили разбор.
+long="$(python3 -c 'print("Строка ответа с подробностями о сделанном.\n"*8)')"
+note() { # $1 = прошлая просьба, $2 = новая просьба; печатает yes/no
+  python3 - "$1" "$long" "$tmp/n.jsonl" <<'PY'
+import json, sys
+ask, text, path = sys.argv[1:4]
+with open(path, "w") as f:
+    f.write(json.dumps({"type": "user", "message": {"content": ask}}) + "\n")
+    f.write(json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": text}]}}) + "\n")
+PY
+  HOME="$tmp" XDG_STATE_HOME="$tmp/state" python3 hooks/announce-guard.py <<<"{\"transcript_path\":\"$tmp/n.jsonl\",\"session_id\":\"n1\"}" >/dev/null 2>&1 || true
+  out="$(python3 -c 'import json,sys; print(json.dumps({"session_id":"n1","prompt":sys.argv[1]}))' "$2" | HOME="$tmp" XDG_STATE_HOME="$tmp/state" python3 hooks/length-note.py)"
+  [ -n "$out" ] && echo yes || echo no
+}
+[ "$(note 'поправь кнопку' 'теперь цвет')" = yes ] || bad "напоминание о длине не пришло"
+[ "$(note 'проанализируй проект и подумай' 'делай')" = no ] || bad "напоминание пришло после заказанного разбора"
+[ "$(note 'поправь кнопку' 'найди в сети лучшие сайты')" = no ] || bad "напоминание пришло перед заказанным разбором"
+
 [ "$fail" = 0 ] && echo "✓ универсальные правила, R1-страж, anti-slop линтер и хуки согласованы" || exit 1

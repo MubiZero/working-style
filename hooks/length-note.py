@@ -31,6 +31,21 @@ def note_path(session_id):
     return LEGACY_NOTE
 
 
+def wants_detail(prompt):
+    """The new request itself asks for an analysis or a report: a reminder about 2-3 lines would be wrong."""
+    try:
+        import importlib.util
+
+        here = os.path.dirname(os.path.abspath(__file__))
+        spec = importlib.util.spec_from_file_location("announce_guard", os.path.join(here, "announce-guard.py"))
+        mod = importlib.util.module_from_spec(spec)
+        sys.dont_write_bytecode = True
+        spec.loader.exec_module(mod)
+        return bool(mod.ASKED_DETAIL.search(prompt or ""))
+    except Exception:
+        return False
+
+
 def main():
     raw = sys.stdin.read().strip() if not sys.stdin.isatty() else ""
     data = {}
@@ -52,6 +67,9 @@ def main():
             except OSError:
                 pass
             triggered = True
+
+    if triggered and wants_detail(data.get("prompt") or data.get("lastUserInput")):
+        triggered = False
 
     if is_agy:
         if triggered:

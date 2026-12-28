@@ -22,7 +22,7 @@ claude plugin marketplace add MubiZero/working-style && claude plugin install wo
 
 | Часть | Где | Когда действует |
 |---|---|---|
-| Ядро правил | `core.md`, `AGENTS.md`, `rules/AGENTS.md` | в каждой сессии и у каждого субагента |
+| Ядро правил | `core.md`, `AGENTS.md`, `rules/AGENTS.md` | в каждой сессии; субагентам без раздела «разговор с владельцем» |
 | Полные правила и кейсы | скилл `skills/working-style/` | подгружается по требованию |
 | Стиль ответов «Кратко» | `output-styles/kratko.md` | режим кратких ответов (для сред с output-styles) |
 | Хуки контроля ответа и R1 | `hooks/announce-guard.py`, `hooks/length-note.py` | форматы Antigravity и Claude Code; состояние в `$PLUGIN_DATA` или `~/.local/state/working-style` |

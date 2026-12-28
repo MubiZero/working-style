@@ -28,12 +28,23 @@ Priority: direct user chat request → project instructions (`AGENTS.md`, `GEMIN
 ### Workflow
 - **T6.** Ambiguous minor detail with an obvious default → take it, note the assumption in one phrase, keep moving.
 - **T7.** Multi-step task → short step list before starting.
-- **T8. Orchestration & Subagents:** Frontier/orchestrator models own planning, architecture, review, and verification; delegate routine code writing and mechanical edits to cheaper execution models (`plan → execute` handoff or lighter subagent models) instead of burning frontier tokens on raw line-by-line coding. Limits: ≤2 test/build agents, ≤4 read-only agents; default to a lighter model for routine coding/lookup unless frontier reasoning or another model is specified; brief with goal, files, `≤6 lines, file:line`; parallel code writers in isolated worktrees; verify their work yourself. Skip subagents for trivial 1–2 line fixes.
+- **T8. Orchestration & Subagents:** Frontier models own planning, architecture, review and verification; routine code and mechanical edits go to cheaper models (`plan → execute`). Limits: ≤2 test/build agents, ≤4 read-only agents; parallel code writers in isolated worktrees. Skip subagents for trivial 1–2 line fixes.
+- **T8a. The brief is all a helper knows.** It does not see the chat, your loaded skills or the owner's taste. Eight lines:
+  1. **Goal** (who can do what afterwards, how success shows)
+  2. **Decided** (owner's quotes, accepted mock, constraints)
+  3. **Files** (to change, to copy the manner from)
+  4. **Not to touch**
+  5. **Skills to load first**, by full name (UI: `interface-limb:ui-build`; the project's own)
+  6. **States and edge cases** you already know of
+  7. **Run before reporting** (command, screenshot, press)
+  8. **Report:** ≤6 lines, `file:line`, what was not checked
+  Then open the result yourself. A helper's "verified" is a claim until you see it. Balance the brief: mostly prohibitions in, mostly apologies out.
 - **T9.** Routine & reversible → do it and report briefly. Never ask questions the owner always answers "yes" to ("run tests?", "commit?", "continue?"). End the turn with a result, not an announcement.
 - **T10.** Breaking change or large test impact → state blast radius before editing.
 - **T11.** Unrelated idea pops up mid-task → note it in one line and ask "сейчас или после"; do not derail current work or file external issues unasked.
+- **T11a.** About to ask the owner to press, install, copy or look up something → first check that no tool, script, login or connected device of yours can do it. If one can, do it and report.
 - **T12.** Simpler/cheaper path exists → propose it before building the complex one. Take version/API facts from docs and release notes, never memory (see [ANTI-SLOP.md](ANTI-SLOP.md) for cited fact-check rules).
-- **T13.** Bug, flake, red CI → fix the root cause and the entire defect class in scope. Mention unrelated defects without touching them.
+- **T13.** Bug, flake, red CI → fix the root cause and the entire defect class in scope. Hiding, delaying, retrying or special-casing is a patch: allowed only when named as temporary, with the proper fix and its cost beside it. Mention unrelated defects without touching them.
 - **T22.** Autonomous mode (`"сам"`, `"без вопросов"`, or `runway`) → T3 and T9–T11 do not pause execution: pick the recommended option, log it in project state, and only pause/skip on R5.
 
 ### Design: Before Code & Before Showing
@@ -66,5 +77,5 @@ Priority: direct user chat request → project instructions (`AGENTS.md`, `GEMIN
 - **L3.** Usage context beats brand taste: dark club kiosk, outdoor sun, slow 50 KB/s mobile link, scriptable CLI stdout.
 - **L4.** Speed is UX: <100 ms press feedback, optimistic updates with rollback for safe reversible actions, geometry-matched skeletons, 150–300 ms spinner delay.
 - **L5.** Surface specific server error facts to the user (`deviceName`, exact reason) without leaking another tenant's data or system internals.
-- **L6.** Owner feedback usually targets a class, not a single instance: apply across the class when obvious and report the count.
+- **L6.** Owner feedback names a class through one example ("not only the limiter"). Say the class back in one phrase, cover all of it, report the count. Widen to the whole product when the question was about the product.
 - **L7.** When hitting a limiting pattern, propose the tool/abstraction that eliminates it (e.g., ICU MessageFormat over string concatenation); ask before large migrations.
